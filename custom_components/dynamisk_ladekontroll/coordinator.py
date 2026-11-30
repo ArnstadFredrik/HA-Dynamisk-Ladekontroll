@@ -25,6 +25,7 @@ from .const import (
     CONF_MAKS_A,
     CONF_MIN_A,
     CONF_MIN_ENDRING,
+    CONF_OFFLINE_A,
     CONF_THROTTLE,
     CONF_WPA,
     KAPASITET_DEFAULT,
@@ -152,6 +153,16 @@ class DLKKoordinator:
 
         estimert_kw = self._les_float(self._v[CONF_ESTIMERT])
         if estimert_kw is None:
+            # Kan ikke maale forbruk: skriv trygg offline-effekt (7 A) og stopp.
+            offline_a = self.get(CONF_OFFLINE_A, 7.0)
+            fart_off, _ = calc.beregn_fart(
+                offline_a, self.get(CONF_WPA, 232.6), self.get(CONF_BATERI, 64.0), self.avrunding_pht
+            )
+            self.beregnet_a = offline_a
+            self.beregnet_fart = fart_off
+            self.differanse_w = None
+            self.sist_beregnet = dt_util.utcnow().isoformat()
+            await self._skriv(offline_a, fart_off)
             self._sett_tilstand(STATE_OFFLINE)
             return
 

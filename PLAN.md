@@ -6,6 +6,16 @@ hjemmets forbruk holdes innenfor kapasitetstrinnet. Port av den manuelle Node-RE
 
 ## Revisjoner underveis (implementering)
 
+- Status (endelig for M1-M3): alle tre er ferdige og verifisert i dev-instansen;
+  se «Reviderte milepæler» for testresultater, og dev/e2e_dlk/ for E2E-skriptene.
+
+| M | Innhold | Verifisering | Status |
+|---|---|---|---|
+| M1 | Scaffold + manifest + config flow med seksjoner | dev-instans importerer; entry opprettes via REST; exercises-flow prefill fungerer | FERDIG (commit 1c848d8) |
+| M2 | Number/sensor/button + koordinator med kalkyle | enhetstester 7/7; E2E hel-kjede (e2e_dlk.py) 10/10 OK | FERDIG (367df7f, e27c6f5) |
+| M3 | Options-flow live-endring, offline-tilstand med offline-skriver | e2e_m3.py: bytte kilde live, offline -> 7 A + 2,54 %/t, gjenoppretting, tilbake | FERDIG |
+| M4 | HACS: hacs.json, brand-ikoner, nb.json, v0.1.0 tag + release | hacs/action grønn, release synlig | IKKE STARTET (ikke del av omfang foreløpig) |
+
 - Kapasitetstrinn og Avrunding er egne number-entiteter (RestoreNumber) —
   konfig-flow spør IKKE etter dem; defaults seedes og verdien lever videre via
   restore. Delta mot PLAN-skrivet «konstanter»-felt.
