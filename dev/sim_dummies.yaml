@@ -1,0 +1,152 @@
+# Sim-dummies for E2E av dynamisk ladekontroll
+#
+# Disse blokkene ligger i den delte dev-instansens config
+# (room-climate-dev-ha, /config). Kopier dem inn i en HA-instans for aa
+# gjenopprette sim-miljoet. LUKKET feedback-lokke: "Sim estimert forbruk"
+# beregnes av grunnlast + laderens draw (bare nar lading pagaar).
+
+# ================= configuration.yaml =================
+# input_boolean-blokken (append i eksisterende blokk):
+input_boolean:
+  sim_lading_paagar:
+    name: "Sim lading paagaar"
+  sim_kilde_online:
+    name: "Sim kilde online"
+
+input_button:
+  sim_start_ladesim:
+    name: "Sim: start hel ladesyklus"
+  sim_nullstill:
+    name: "Sim: nullstill entiteter"
+
+input_number:
+  sim_lader_grense_a:
+    name: "Sim lader grense (A)"
+    min: 6
+    max: 32
+    step: 0.1
+  sim_ladehastighet:
+    name: "Sim ladehastighet (%/t)"
+    min: 0
+    max: 100
+    step: 0.01
+  sim_grunnlast:
+    name: "Sim grunnlast (W)"
+    min: 0
+    max: 20000
+    step: 100
+
+# template-blokken (append som egne listeelementer):
+template:
+  # Ekte number-entiteter integrasjonen skriver til med number.set_value;
+  # verdien speiles til input_number for varig lagring.
+  - number:
+      - name: "Sim lader grense amp (number)"
+        unique_id: sim_lader_grense_a
+        min: 6
+        max: 32
+        step: 0.1
+        state: "{{ states('input_number.sim_lader_grense_a') | float(25) }}"
+        set_value:
+          service: input_number.set_value
+          data:
+            value: "{{ value }}"
+          target:
+            entity_id: input_number.sim_lader_grense_a
+      - name: "Sim ladehastighet pht (number)"
+        unique_id: sim_ladehastighet
+        min: 0
+        max: 100
+        step: 0.01
+        state: "{{ states('input_number.sim_ladehastighet') | float(0) }}"
+        set_value:
+          service: input_number.set_value
+          data:
+            value: "{{ value }}"
+          target:
+            entity_id: input_number.sim_ladehastighet
+  # LUKKET feedback-lokke + offline-test via sim_kilde_online
+  - sensor:
+      - name: "Sim estimert forbruk"
+        unit_of_measurement: "kW"
+        state_class: measurement
+        state: >
+          {{ (((states('input_number.sim_grunnlast') | float(5000)) +
+              ((states('input_number.sim_lader_grense_a') | float(25)) * 232.6
+               if is_state('input_boolean.sim_lading_paagar', 'on') else 0)) / 1000)
+             | round(2) }}
+        availability: >
+          {{ is_state('input_boolean.sim_kilde_online', 'on')
+             and states('input_number.sim_grunnlast') not in ['unknown', 'unavailable']
+             and states('input_number.sim_lader_grense_a') not in ['unknown', 'unavailable'] }}
+
+# ================= scripts.yaml =================
+script:
+  sim_ladesyklus:
+    description: "Simulerer en full ladesyklus: EV kobles til, lading starter, grunnlast varierer, lading slutter."
+    mode: restart
+    sequence:
+      - service: input_boolean.turn_on
+        target: {entity_id: input_boolean.sim_kilde_online}
+      - service: input_boolean.turn_off
+        target: {entity_id: input_boolean.sim_lading_paagar}
+      - service: input_number.set_value
+        target: {entity_id: input_number.sim_grunnlast}
+        data: {value: 5000}
+      - service: input_number.set_value
+        target: {entity_id: input_number.sim_lader_grense_a}
+        data: {value: 25}
+      - delay: "00:00:10"
+      - service: input_boolean.turn_on
+        target: {entity_id: input_boolean.sim_lading_paagar}
+      - delay: "00:00:45"
+      - service: input_number.set_value
+        target: {entity_id: input_number.sim_grunnlast}
+        data: {value: 8000}
+      - delay: "00:02:00"
+      - service: input_boolean.turn_off
+        target: {entity_id: input_boolean.sim_lading_paagar}
+
+  sim_reset_start:
+    description: "Nullstill sim-dummies til forventet utgangspunkt for tester."
+    mode: restart
+    sequence:
+      - service: input_boolean.turn_on
+        target: {entity_id: input_boolean.sim_kilde_online}
+      - service: input_boolean.turn_off
+        target: {entity_id: input_boolean.sim_lading_paagar}
+      - service: input_number.set_value
+        target: {entity_id: input_number.sim_ladehastighet}
+        data: {value: 9}
+      - service: input_number.set_value
+        target: {entity_id: input_number.sim_lader_grense_a}
+        data: {value: 25}
+      - service: input_number.set_value
+        target: {entity_id: input_number.sim_grunnlast}
+        data: {value: 5000}
+
+# ================= automations.yaml =================
+automation:
+  - id: sim_ladesyklus_start
+    alias: "Sim: kjor hel ladesyklus (dynamisk ladekontroll)"
+    description: "Starter den simulerte ladesyklusen, utlost av input_button.sim_start_ladesim."
+    mode: single
+    trigger:
+      - platform: state
+        entity_id: input_button.sim_start_ladesim
+    action:
+      - service: script.turn_on
+        target:
+          entity_id: script.sim_ladesyklus
+
+  - id: sim_reset_start_automation
+    alias: "Sim: nullstill sim-entiteter (dynamisk ladekontroll)"
+    description: "Setter sim-verdiene til testens utgangspunkt (grunnlast 5000 W, 25 A, lading av)."
+    mode: single
+    trigger:
+      - platform: state
+        entity_id: input_button.sim_nullstill
+    action:
+      - service: script.turn_on
+        target:
+          entity_id: script.sim_reset_start

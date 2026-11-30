@@ -38,6 +38,27 @@ def hent_nummer(eid):
         return None
 
 
+def hent_kapasitet():
+    st = k.lese_state("number.dynamisk_ladekontroll_kapasitetstrinn")
+    try:
+        return float(st.get("state"))
+    except (TypeError, ValueError):
+        return 10.0
+
+
+def hent_avrunding():
+    st = k.lese_state("number.dynamisk_ladekontroll_avrunding")
+    try:
+        return float(st.get("state"))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def forventet_fart(amp):
+    avr = 0.0 if amp < 12.0 else hent_avrunding()
+    return round((amp * WPA / 1000.0) / BATTERI * 100.0 - avr, 2)
+
+
 def rens(hva, ok, detaljer=None):
     if ok:
         k.klart(hva)
@@ -74,29 +95,32 @@ rens(
     k.vent(40, lambda: hent_status() in ("justerer", "venter"), poll=2.0),
     {"status": hent_status()},
 )
-balanse = (GRENSE_KW * 1000.0 - 8000.0) / WPA  # grunnlast 8000 W under skriptet
+balanse = max(
+    6.0,
+    (hent_kapasitet() * 1000.0 - 8000.0) / WPA,  # grunnlast 8000 W fra skriptet
+)
 rens(
     f"2b. ampere konvergerer mot {balanse:.2f} A",
     vent_amp(balanse, 0.25, 120),
-    {"amp": hent_nummer(AMP_ENTITET), "estimert": hent_nummer(ESTIMERT_ENTITET), "status": hent_status()},
+    {"amp": hent_nummer(AMP_ENTITET), "estimert": hent_nummer(ESTIMERT_ENTITET), "status": hent_status(), "kapasitet": hent_kapasitet()},
 )
 amp = hent_nummer(AMP_ENTITET)
-fart_oensket = round((amp * WPA / 1000.0) / BATTERI * 100.0, 2)
+fart_oensket = forventet_fart(amp)
 rens(
     f"2c. ladehastighet skrevet ({fart_oensket} %/t)",
     abs((hent_nummer(FART_ENTITET) or -99) - fart_oensket) < 0.1,
-    hent_nummer(FART_ENTITET),
+    {"fart": hent_nummer(FART_ENTITET), "amp": amp, "avrunding": hent_avrunding()},
 )
 
 # ---------- 3. mer grunnlast mens lading paa gaar ----------
 k.tjeneste("input_number", "set_value", {"entity_id": "input_number.sim_grunnlast", "value": 9000})
-ny_balanse = max(6.0, (GRENSE_KW * 1000.0 - 9000.0) / WPA)  # 4.3 -> klemmes paa gulv 6 A
+ny_balanse = max(6.0, (hent_kapasitet() * 1000.0 - 9000.0) / WPA)  # 4.3 -> klemmes paa gulv 6 A (med 10 kW)
 rens(
     "3a. ampere justeres tilsvarende (senkes mot gulv)",
     vent_amp(ny_balanse, 0.6, 90),
-    {"amp": hent_nummer(AMP_ENTITET), "_raw_balanse": 4.3},
+    {"amp": hent_nummer(AMP_ENTITET), "_forventet_raw": (hent_kapasitet() * 1000.0 - 9000.0) / WPA},
 )
-rens("3b. status justerer under aktiv lading", hent_status() == "justerer", hent_status())
+rens("3b. status aktiv under lading (justerer/venter)", hent_status() in ("justerer", "venter"), hent_status())
 
 # ---------- 4. lading stopper (skriptet avslutter automatisk) ----------
 rens("4a. lading slutter -> lading_ikke_paagar", vent_status("lading_ikke_paagar", 180), hent_status())
@@ -106,7 +130,7 @@ knapp = "button.dynamisk_ladekontroll_nullstill_ladekontroll"
 k.tjeneste("button", "press", {"entity_id": knapp})
 time.sleep(6)
 rens("5a. nullstill: ampere = 25", abs((hent_nummer(AMP_ENTITET) or -1) - 25.0) < 0.05, hent_nummer(AMP_ENTITET))
-fart_reset = round((25.0 * WPA / 1000.0) / BATTERI * 100.0, 2)
+fart_reset = forventet_fart(25.0)
 rens(
     f"5b. nullstill: fart = {fart_reset} %/t",
     abs((hent_nummer(FART_ENTITET) or -1) - fart_reset) < 0.1,

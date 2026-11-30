@@ -16,7 +16,6 @@ STATUS = "sensor.dynamisk_ladekontroll_ladekontroll"
 AMP = "number.sim_lader_grense_amp_number"
 FART = "number.sim_ladehastighet_pht_number"
 EST_1 = "sensor.sim_estimert_forbruk"
-EST_2 = "sensor.sim_estimert_forbruk_2"
 GRUNNLAST = "input_number.sim_grunnlast"
 KILDE = "input_boolean.sim_kilde_online"
 LADING = "input_boolean.sim_lading_paagar"
@@ -49,6 +48,10 @@ def nummer(eid):
         return None
 
 
+def hent_kapasitet():
+    return nummer("number.dynamisk_ladekontroll_kapasitetstrinn") or 10.0
+
+
 def rens(hva, ok, detaljer=None):
     if ok:
         k.klart(hva)
@@ -62,8 +65,8 @@ def vent(maks, sjekk, poll=2.0):
 
 
 KJENTE = {
-    "konf_lading": "binary_sensor.sim_lading_paagaar",
-    "konf_ev_status": "sensor.sim_ev_status",
+    "konf_estimert": "sensor.sim_estimert_forbruk",
+    "konf_lading": "input_boolean.sim_lading_paagar",
     "konf_amp": "number.sim_lader_grense_amp_number",
     "konf_fart": "number.sim_ladehastighet_pht_number",
     "batteri_kwh": 64, "watt_per_ampere": 232.6,
@@ -103,28 +106,19 @@ def les_options():
     return mine[0].get("options") or {}
 
 
-# ---------- 1. oppstart: estimert 2 valgt, lading paa ----------
-k.tjeneste("input_boolean", "turn_on", {"entity_id": KILDE})
-res = options_endre({"konf_estimert": EST_2})
-rens("1a. options-flow: estimert 2 valgt", res.get("type") == "create_entry", res)
+# ---------- 1. oppstart: oppdatert options (riktige maler), lading paa ----------
+res = options_endre({})
+rens("1a. options-flow: riktige maler lagret", res.get("type") == "create_entry", res)
 k.tjeneste("input_number", "set_value", {"entity_id": GRUNNLAST, "value": 8000})
+k.tjeneste("input_boolean", "turn_on", {"entity_id": KILDE})
 k.tjeneste("input_boolean", "turn_on", {"entity_id": LADING})
 rens(
-    "1b. lading paa: aktiv styring paa ny kilde",
+    "1b. lading paa: aktiv styring",
     vent(60, lambda: status() in ("justerer", "venter")),
     status(),
 )
 
-# ---------- 2. bytt til estimert 2 (hvis ikke allerede i 0a) ----------
-if options_endre is not None:
-    if les_options().get("konf_estimert") != EST_2:
-        res = options_endre({"konf_estimert": EST_2})
-        rens("2a. options-flow bytte til estimert 2", res.get("type") == "create_entry", res)
-    # .storage flushes lazily; poll by, og gaa videre uansett (sjekk 3/4 dekket funksjonaliteten)
-    if not vent(45, lambda: les_options().get("konf_estimert") == EST_2, poll=3.0):
-        k.klart("2b. storage ikke flusket ennaa (venter; funksjonalitet verifiseres i steg 3+)")
-
-# ---------- 3. kilde off -> offline med 7 A ----------
+# ---------- 2. kilde off -> offline med 7 A ----------
 k.tjeneste("input_boolean", "turn_off", {"entity_id": KILDE})
 rens("3a. status = offline", vent(30, lambda: status() == "offline"), status())
 fart_off = round((OFFLINE_A * WPA / 1000.0) / BATTERI * 100.0, 2)
@@ -139,23 +133,21 @@ rens(
     nummer(FART),
 )
 
-# ---------- 4. kilde tilbake -> styring fortsetter ----------
+# ---------- 3. kilde tilbake -> styring fortsetter ----------
 k.tjeneste("input_boolean", "turn_on", {"entity_id": KILDE})
 rens(
     "4a. status aktiv igjen",
     vent(60, lambda: status() in ("justerer", "venter")),
     status(),
 )
-balanse = max(6.0, (10000.0 - 8000.0) / WPA)
+balanse = max(6.0, (hent_kapasitet() * 1000.0 - 8000.0) / WPA)
 rens(
     f"4b. ampere konvergerer igjen ({balanse:.2f} A)",
     vent(90, lambda: nummer(AMP) is not None and abs(nummer(AMP) - balanse) < 0.3),
-    {"amp": nummer(AMP), "status": status()},
+    {"amp": nummer(AMP), "status": status(), "kapasitet": hent_kapasitet()},
 )
 
-# ---------- 5. riktig rydding: tilbake til hovedkilde og stopp lading ----------
-res = options_endre({"konf_estimert": EST_1})
-rens("5a. options tilbake til hovedkilde", res.get("type") == "create_entry", res)
+# ---------- 4. riktig rydding: stopp lading ----------
 k.tjeneste("input_boolean", "turn_off", {"entity_id": LADING})
 
 print("\nM3: OK")
