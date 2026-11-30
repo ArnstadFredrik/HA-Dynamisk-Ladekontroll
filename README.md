@@ -33,6 +33,49 @@ Flowen har i tillegg reset til maks (25 A) og en offline-verdi (7 A). Integrason
 dekke denne logiken, pluss konfigurasjon via UI, valg av entiteter og
 tilbakemeldingsentiteter.
 
+## Installasjon
+
+### HACS (anbefalt)
+
+1. Legg repoet til som custom repository i HACS:
+   `HACS -> Tre prikker -> Custom repositories`
+   - Repository: `https://github.com/ArnstadFredrik/HA-Dynamisk-Ladekontroll`
+   - Kategori: `Integration`
+2. Installer "Dynamisk ladekontroll" fra HACS og start Home Assistant på nytt.
+3. Gå til `Innstillinger -> Enheter og tjenester -> Legg til integrasjon` og søk
+   opp "Dynamisk ladekontroll".
+
+### Manuell
+
+Kopier mappen `custom_components/dynamisk_ladekontroll` til `<config>/custom_components/`
+i din Home Assistant-instans og start på nytt.
+
+## Konfigurering
+
+Integrasjonen konfigureres i tre seksjoner:
+
+| Seksjon | Felter |
+|---|---|
+| Kilder | Estimert forbruk inneværende time (kW-sensor), «Lading pågår»-entitet, valgfri EV-status og aktuelt forbruk (W) |
+| Styring | Laderens strømgrense (number-entitet i ampere) og Ladehastighet %/t (EV Smart Charging) |
+| Konstanter | Batteristørrelse, watt per ampere, min./maks./offline/start-ampere, throttle og minimum endring |
+
+Kapasitetstrinn (kW) og Avrunding (%/t) er egne number-entiteter integrasjonen
+oppretter, så du kan endre dem i dashbordet uten å gå via konfigurasjonen.
+
+Status-sensoren viser tilstand (Justerer / Venter / Lading ikke pågår / Offline)
+pluss beregnet ampere, ladehastighet, differanse og tidspunkt for siste skriving.
+«Nullstill ladekontroll»-knappen setter laderen tilbake til maks ampere.
+
+## Krav i Home Assistant
+
+- En kW-sensor for estimert forbruk inneværende time (f.eks. fra strømleverandøren
+  eller HAN-måleren)
+- En entitet som er «on» mens lading pågår
+- `number`-entiteter for laderens ampere-grense og EV Smart Charging Ladehastighet
+- EV Smart Charging (HACS) for ladeplanen — integrasjonen gjør bare
+  ladeeffekt-regulering, ikke smartlading/ladeplan
+
 ## Entiteter som leses og styres
 
 | Rolle | Eksempel fra flowen | I integrasjonen |
