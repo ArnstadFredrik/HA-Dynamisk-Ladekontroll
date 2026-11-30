@@ -35,11 +35,11 @@
               "min_endring_a": "Minimum change in amperes before writing"
             }
           }
-        },
-        "error": {
-          "mangler_entitet": "One of the required entities does not exist in Home Assistant."
         }
       }
+    },
+    "error": {
+      "mangler_entitet": "One of the required entities does not exist in Home Assistant."
     }
   },
   "options": {
@@ -76,11 +76,11 @@
               "min_endring_a": "Minimum change in amperes before writing"
             }
           }
-        },
-        "error": {
-          "mangler_entitet": "One of the required entities does not exist in Home Assistant."
         }
       }
+    },
+    "error": {
+      "mangler_entitet": "One of the required entities does not exist in Home Assistant."
     }
   },
   "entity": {

@@ -35,11 +35,11 @@
               "min_endring_a": "Minimum endring i ampere før det skrives"
             }
           }
-        },
-        "error": {
-          "mangler_entitet": "En av de obligatoriske entitetene finnes ikke i Home Assistant."
         }
       }
+    },
+    "error": {
+      "mangler_entitet": "En av de obligatoriske entitetene finnes ikke i Home Assistant."
     }
   },
   "options": {
@@ -76,11 +76,11 @@
               "min_endring_a": "Minimum endring i ampere før det skrives"
             }
           }
-        },
-        "error": {
-          "mangler_entitet": "En av de obligatoriske entitetene finnes ikke i Home Assistant."
         }
       }
+    },
+    "error": {
+      "mangler_entitet": "En av de obligatoriske entitetene finnes ikke i Home Assistant."
     }
   },
   "entity": {
