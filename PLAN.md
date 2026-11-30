@@ -146,7 +146,7 @@ hacs.json              # repo-rot
 | M1 | Scaffold + manifest + config_flow (seksjoner) med entry-oppretting uten entiteter | dev-instans importerer, flow oppretter entry via REST, ingen tracebacks |
 | M2 | Number/sensor/button + koordinator med kalkyle (faste kilder) | enhetstester grønne; E2E med dummy-kilder skriver riktige A og %/t |
 | M3 | Options-flow (endre konstanter/kilder live), «minimum endring»-throttle, offline-tilstand | options-endring rekonfigurerer lyttere; verifisert over REST |
-| M4 | HACS: hacs.json, brand-ikoner, nb.json oversettelser, v0.1.0 tag + release | hacs/action kjørt, release synlig |
+| M4 | HACS: hacs.json, brand-ikoner (quality gates hassfest+HACS-validation grønne), v0.0.1 tag + release | release v0.0.1 publisert, CI grønn |
 
 ## Åpne spørsmål (ikke blokkerende)
 
