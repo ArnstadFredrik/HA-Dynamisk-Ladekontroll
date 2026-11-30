@@ -90,11 +90,11 @@ rens(
 
 # ---------- 3. mer grunnlast mens lading paa gaar ----------
 k.tjeneste("input_number", "set_value", {"entity_id": "input_number.sim_grunnlast", "value": 9000})
-ny_balanse = (GRENSE_KW * 1000.0 - 9000.0) / WPA  # ~4.3 -> klemmes paa gulv 6 A? nei: 4.27 < 6
+ny_balanse = max(6.0, (GRENSE_KW * 1000.0 - 9000.0) / WPA)  # 4.3 -> klemmes paa gulv 6 A
 rens(
     "3a. ampere justeres tilsvarende (senkes mot gulv)",
     vent_amp(ny_balanse, 0.6, 90),
-    {"amp": hent_nummer(AMP_ENTITET), "maa_finnes": ny_balanse},
+    {"amp": hent_nummer(AMP_ENTITET), "_raw_balanse": 4.3},
 )
 rens("3b. status justerer under aktiv lading", hent_status() == "justerer", hent_status())
 
