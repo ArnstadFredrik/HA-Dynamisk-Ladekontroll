@@ -4,6 +4,27 @@ Custom integrasjon (hub, config flow) som regulerer ladeeffekten for en elbillad
 hjemmets forbruk holdes innenfor kapasitetstrinnet. Port av den manuelle Node-RED-flowen i
 `node-red.json`.
 
+## Revisjoner underveis (implementering)
+
+- Kapasitetstrinn og Avrunding er egne number-entiteter (RestoreNumber) —
+  konfig-flow spør IKKE etter dem; defaults seedes og verdien lever videre via
+  restore. Delta mot PLAN-skrivet «konstanter»-felt.
+- `number.set_value` mot `input_number` er tom no-op (service-targetfiltrering),
+  og REST `/api/services` svarar 400 på number.set_value. Skriving skjer derfor
+  den vanlige veien `hass.services.async_call(..., blocking=True)` mot EKTE
+  number-entiteter; sim-målene i dev er templata `number`-entiteter med
+  `set_value`-skript som speiler til input_number (`data: {value: "{{ value }}"}`).
+- Wikse: `add_suggested_values_to_schema` returnerer KOPIEN — se opp, kast den ikke.
+  I REST-JSON ligger forslag som `description.suggested_value` (frontendlæser dette).
+- EntityCategory må være enum; strenger gir ValueError fra plattformen.
+- E2E-miljø: delte dev-instansen (room-climate-dev-ha, port 8124) + dummies i
+  YAML (input_number/input_boolean/input_text/template/scripts), sim-skript
+  `script.sim_ladesyklus` og `script.sim_reset_start`. Estimert-forbruk-sensoren
+  er en so lukket feedback-løkke: `grunnlast + amp*232.6` (bare når lading på).
+- E2E-skript: `dev/e2e_dlk/` (kjøres via `docker exec -e HA_TOKEN=... -e
+  HA_BASE=http://127.0.0.1:8123 room-climate-dev-ha python3 /config/e2e_dlk/e2e_dlk.py`,
+  rsync/copied til /config/e2e_dlk/).
+
 ## Bestemte valg
 
 | # | Spørsmål | Valg |

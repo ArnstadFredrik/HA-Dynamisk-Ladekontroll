@@ -82,5 +82,31 @@
         }
       }
     }
+  },
+  "entity": {
+    "number": {
+      "kapasitet": {
+        "name": "Capacity step"
+      },
+      "avrunding": {
+        "name": "Rounding"
+      }
+    },
+    "sensor": {
+      "statussensor": {
+        "name": "Charge control",
+        "state": {
+          "justerer": "Adjusting",
+          "venter": "Waiting",
+          "lading_ikke_paagar": "Not charging",
+          "offline": "Offline"
+        }
+      }
+    },
+    "button": {
+      "nullstill": {
+        "name": "Reset charge control"
+      }
+    }
   }
 }

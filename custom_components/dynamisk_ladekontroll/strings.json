@@ -82,5 +82,31 @@
         }
       }
     }
+  },
+  "entity": {
+    "number": {
+      "kapasitet": {
+        "name": "Kapasitetstrinn"
+      },
+      "avrunding": {
+        "name": "Avrunding"
+      }
+    },
+    "sensor": {
+      "statussensor": {
+        "name": "Ladekontroll",
+        "state": {
+          "justerer": "Justerer",
+          "venter": "Venter",
+          "lading_ikke_paagar": "Lading ikke pågår",
+          "offline": "Offline"
+        }
+      }
+    },
+    "button": {
+      "nullstill": {
+        "name": "Nullstill ladekontroll"
+      }
+    }
   }
 }
