@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Home Assistant dev-instans og tester
+dev/dev-config/
+.test_state/
+home-assistant_v2.db*
+*.log
+
+# Node-RED lokalt
+node_modules/
+
+# Editor/OS
+.DS_Store
+.idea/
+.vscode/
