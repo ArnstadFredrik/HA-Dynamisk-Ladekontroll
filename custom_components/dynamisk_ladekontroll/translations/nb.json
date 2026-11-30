@@ -1,0 +1,86 @@
+{
+  "title": "Dynamisk ladekontroll",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dynamisk ladekontroll",
+        "description": "Sett opp dynamisk regulering av ladeeffekten innenfor kapasitetstrinnet.",
+        "sections": {
+          "kilder": {
+            "name": "Kilder",
+            "data": {
+              "konf_estimert": "Estimert forbruk inneværende time (kW)",
+              "konf_lading": "Lading pågår (entitet som er på ved lading)",
+              "konf_ev_status": "EV-statussensor (valgfri)",
+              "konf_aktuelt": "Aktuelt forbruk i watt (valgfri, kun visning)"
+            }
+          },
+          "styring": {
+            "name": "Styring",
+            "data": {
+              "konf_amp": "Laderens effektgrense (A) – number-entitet",
+              "konf_fart": "Ladehastighet (%/t) – number-entitet (EV Smart Charging)"
+            }
+          },
+          "konstanter": {
+            "name": "Konstanter",
+            "data": {
+              "batteri_kwh": "Batteristørrelse (kWh)",
+              "watt_per_ampere": "Watt per ampere (232,6 for enfas 232 V)",
+              "min_ampere": "Minimum ampere (gulv)",
+              "maks_ampere": "Maksimum ampere (reset-nivå)",
+              "offline_ampere": "Ampere ved offline",
+              "start_ampere": "Startampere når EV kobles til",
+              "throttle_s": "Minimum sekunder mellom skrivinger",
+              "min_endring_a": "Minimum endring i ampere før det skrives"
+            }
+          }
+        },
+        "error": {
+          "mangler_entitet": "En av de obligatoriske entitetene finnes ikke i Home Assistant."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dynamisk ladekontroll",
+        "sections": {
+          "kilder": {
+            "name": "Kilder",
+            "data": {
+              "konf_estimert": "Estimert forbruk inneværende time (kW)",
+              "konf_lading": "Lading pågår (entitet som er på ved lading)",
+              "konf_ev_status": "EV-statussensor (valgfri)",
+              "konf_aktuelt": "Aktuelt forbruk i watt (valgfri, kun visning)"
+            }
+          },
+          "styring": {
+            "name": "Styring",
+            "data": {
+              "konf_amp": "Laderens effektgrense (A) – number-entitet",
+              "konf_fart": "Ladehastighet (%/t) – number-entitet (EV Smart Charging)"
+            }
+          },
+          "konstanter": {
+            "name": "Konstanter",
+            "data": {
+              "batteri_kwh": "Batteristørrelse (kWh)",
+              "watt_per_ampere": "Watt per ampere (232,6 for enfas 232 V)",
+              "min_ampere": "Minimum ampere (gulv)",
+              "maks_ampere": "Maksimum ampere (reset-nivå)",
+              "offline_ampere": "Ampere ved offline",
+              "start_ampere": "Startampere når EV kobles til",
+              "throttle_s": "Minimum sekunder mellom skrivinger",
+              "min_endring_a": "Minimum endring i ampere før det skrives"
+            }
+          }
+        },
+        "error": {
+          "mangler_entitet": "En av de obligatoriske entitetene finnes ikke i Home Assistant."
+        }
+      }
+    }
+  }
+}

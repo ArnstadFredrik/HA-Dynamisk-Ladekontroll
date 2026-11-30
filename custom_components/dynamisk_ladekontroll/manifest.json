@@ -1,0 +1,12 @@
+{
+  "domain": "dynamisk_ladekontroll",
+  "name": "Dynamisk ladekontroll",
+  "codeowners": ["@ArnstadFredrik"],
+  "config_flow": true,
+  "documentation": "https://github.com/ArnstadFredrik/HA-Dynamisk-Ladekontroll",
+  "iot_class": "calculated",
+  "integration_type": "hub",
+  "issue_tracker": "https://github.com/ArnstadFredrik/HA-Dynamisk-Ladekontroll/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

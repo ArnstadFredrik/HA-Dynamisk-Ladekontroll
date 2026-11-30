@@ -1,0 +1,86 @@
+{
+  "title": "Dynamic charge control",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dynamic charge control",
+        "description": "Set up dynamic regulation of EV charge power within the capacity step.",
+        "sections": {
+          "kilder": {
+            "name": "Sources",
+            "data": {
+              "konf_estimert": "Estimated consumption current hour (kW)",
+              "konf_lading": "Charging in progress (entity that is on while charging)",
+              "konf_ev_status": "EV status sensor (optional)",
+              "konf_aktuelt": "Current consumption in watts (optional, display only)"
+            }
+          },
+          "styring": {
+            "name": "Actors",
+            "data": {
+              "konf_amp": "Charger charge limit (A) - number entity",
+              "konf_fart": "Charging speed (%/h) - number entity (EV Smart Charging)"
+            }
+          },
+          "konstanter": {
+            "name": "Constants",
+            "data": {
+              "batteri_kwh": "Battery size (kWh)",
+              "watt_per_ampere": "Watts per ampere (232.6 for single phase 232 V)",
+              "min_ampere": "Minimum amperes (floor)",
+              "maks_ampere": "Maximum amperes (reset level)",
+              "offline_ampere": "Amperes when offline",
+              "start_ampere": "Start amperes when EV is connected",
+              "throttle_s": "Minimum seconds between writes",
+              "min_endring_a": "Minimum change in amperes before writing"
+            }
+          }
+        },
+        "error": {
+          "mangler_entitet": "One of the required entities does not exist in Home Assistant."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dynamic charge control",
+        "sections": {
+          "kilder": {
+            "name": "Sources",
+            "data": {
+              "konf_estimert": "Estimated consumption current hour (kW)",
+              "konf_lading": "Charging in progress (entity that is on while charging)",
+              "konf_ev_status": "EV status sensor (optional)",
+              "konf_aktuelt": "Current consumption in watts (optional, display only)"
+            }
+          },
+          "styring": {
+            "name": "Actors",
+            "data": {
+              "konf_amp": "Charger charge limit (A) - number entity",
+              "konf_fart": "Charging speed (%/h) - number entity (EV Smart Charging)"
+            }
+          },
+          "konstanter": {
+            "name": "Constants",
+            "data": {
+              "batteri_kwh": "Battery size (kWh)",
+              "watt_per_ampere": "Watts per ampere (232.6 for single phase 232 V)",
+              "min_ampere": "Minimum amperes (floor)",
+              "maks_ampere": "Maximum amperes (reset level)",
+              "offline_ampere": "Amperes when offline",
+              "start_ampere": "Start amperes when EV is connected",
+              "throttle_s": "Minimum seconds between writes",
+              "min_endring_a": "Minimum change in amperes before writing"
+            }
+          }
+        },
+        "error": {
+          "mangler_entitet": "One of the required entities does not exist in Home Assistant."
+        }
+      }
+    }
+  }
+}
