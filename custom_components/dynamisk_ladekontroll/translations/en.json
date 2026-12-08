@@ -101,6 +101,24 @@
           "lading_ikke_paagar": "Not charging",
           "offline": "Offline"
         }
+      },
+      "siste_lading": {
+        "name": "Last charging session"
+      },
+      "lading_paagar": {
+        "name": "Charging session in progress"
+      },
+      "lading_gjennomsnitt": {
+        "name": "Last session – average A"
+      },
+      "lading_maks": {
+        "name": "Last session – max A"
+      },
+      "lading_min": {
+        "name": "Last session – min A"
+      },
+      "lading_total": {
+        "name": "Number of charging sessions"
       }
     },
     "button": {

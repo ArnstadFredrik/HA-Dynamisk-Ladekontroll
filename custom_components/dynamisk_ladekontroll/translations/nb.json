@@ -101,6 +101,24 @@
           "lading_ikke_paagar": "Lading ikke pågår",
           "offline": "Offline"
         }
+      },
+      "siste_lading": {
+        "name": "Siste lading"
+      },
+      "lading_paagar": {
+        "name": "Lading pågår"
+      },
+      "lading_gjennomsnitt": {
+        "name": "Siste lading – gjennomsnittlig A"
+      },
+      "lading_maks": {
+        "name": "Siste lading – maks A"
+      },
+      "lading_min": {
+        "name": "Siste lading – min A"
+      },
+      "lading_total": {
+        "name": "Antall ladinger"
       }
     },
     "button": {

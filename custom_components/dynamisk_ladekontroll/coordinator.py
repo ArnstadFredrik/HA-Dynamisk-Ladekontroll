@@ -34,6 +34,7 @@ from .const import (
     STATE_OFFLINE,
     STATE_VENTER,
 )
+from .statistikk import LadeStatistikk
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -67,6 +68,7 @@ class DLKKoordinator:
         self._entiteter: list[Any] = []
         self._sist_skrive: datetime | None = None
         self._sist_skrevet_a: float | None = None
+        self.statistikk = LadeStatistikk()
         self.oppdater_options()
 
     # ---------- options ----------
@@ -147,9 +149,18 @@ class DLKKoordinator:
         if lading is None or lading.state in ("unknown", "unavailable"):
             self._sett_tilstand(STATE_IDLE)
             return
-        if not er_lading(lading.state):
+        lader_na = er_lading(lading.state)
+        if not lader_na:
             self._sett_tilstand(STATE_IDLE)
+            self.statistikk.oppdater(False, None, dt_util.now())
             return
+
+        # Statistikk: proeven laderens ampere (eller beregnet A) ved hver
+        # beregning, saa min/maks/gjennomsnitt per oekt holder til naering.
+        amp_proeve = self._les_float(self._v.get(CONF_AMP))
+        if amp_proeve is None:
+            amp_proeve = self.beregnet_a
+        self.statistikk.oppdater(True, amp_proeve, dt_util.now())
 
         estimert_kw = self._les_float(self._v[CONF_ESTIMERT])
         if estimert_kw is None:
